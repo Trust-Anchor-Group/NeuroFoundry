@@ -120,7 +120,9 @@ if exists(Posted) then
 		NeuroFoundryState.Language:=Language;
 		NeuroFoundryState.HeaderInfo:=HeaderInfo;
 
-		Parsed:=Waher.Content.Markdown.MarkdownDocument.CreateAsync(NeuroFoundryState.ContractMarkdown,[]);
+		Settings:=Create(Waher.Content.Markdown.MarkdownSettings);
+		Settings.AllowInlineScript:=false;
+		Parsed:=Waher.Content.Markdown.MarkdownDocument.CreateAsync(NeuroFoundryState.ContractMarkdown,Settings,[]);
 		SmartContractXml:=Waher.Content.Markdown.Contracts.ContractsExtensions.GenerateSmartContractXml(Parsed);
 	
 		SmartContractXml:=Xml("<Root xmlns='urn:ieee:iot:leg:sc:1.0'>"+SmartContractXml+"</Root>");
@@ -384,6 +386,8 @@ if exists(Posted) then
 
 						if empty(R.Content) then
 						(
+							if !(R.Function.Name like "\\w+") then Error("Invalid function name.");
+
 							foreach P in Parameters do R.Function.Arguments[P.Key]:=P.Value;
 					
 							PushEvent(PTabID,R.Function.Name,R.Function.Arguments);
@@ -503,10 +507,10 @@ if NeuroFoundryState.Step=0 then
 This service is only available on this domain for users with account on this server. To create a contract using this service 
 on the server that hosts your account, follow this link:
 
-[Neuro-Foundry^TM on ((UserDomain))](https://((UserDomain))/NeuroFoundry/Index.md)
+[Neuro-Foundry^TM on ((MarkdownEncode(UserDomain) ))](https://((UrlEncode(UserDomain) ))/NeuroFoundry/Index.md)
 
 If the link does not work, it might indicate that Neuro-Foundry^TM is not installed on the server. To remedy this, send a request
-to install the service to their [Feedback page](https://((UserDomain))/Feedback.md).
+to install the service to their [Feedback page](https://((UrlEncode(UserDomain) ))/Feedback.md).
 
 [[
 
@@ -575,27 +579,27 @@ human users can read. You can either:
 
 <p>
 <label for="DocumentType">To create a document using *Artificial Intelligence*, indicate what **type of document** you want to create:</label>  
-<input name="DocumentType" id="DocumentType" type="text" value="((NeuroFoundryState?.Type ??? ''))" required/>
+<input name="DocumentType" id="DocumentType" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.Type ??? '') ))" required/>
 </p>
 
 <p>
 <label for="DocumentScope">Provide some information about the **scope** or **purpose** of the document:</label>  
-<input name="DocumentScope" id="DocumentScope" type="text" value="((NeuroFoundryState?.Scope ??? ''))" required/>
+<input name="DocumentScope" id="DocumentScope" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.Scope ??? '') ))" required/>
 </p>
 
 <p>
 <label for="DocumentRoles">List the **roles** of the parties included in the agreement:</label>  
-<input name="DocumentRoles" id="DocumentRoles" type="text" value="((NeuroFoundryState?.Roles ??? ''))" required/>
+<input name="DocumentRoles" id="DocumentRoles" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.Roles ??? '') ))" required/>
 </p>
 
 <p>
 <label for="DocumentJurisdiction">In what **jurisdiction** should the document operate:</label>  
-<input name="DocumentJurisdiction" id="DocumentJurisdiction" type="text" value="((NeuroFoundryState?.Jurisdiction ??? ''))" required/>
+<input name="DocumentJurisdiction" id="DocumentJurisdiction" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.Jurisdiction ??? '') ))" required/>
 </p>
 
 <p>
 <label for="DocumentReferences">Provide any optional **references** you wish to take into consideration:</label>  
-<input name="DocumentReferences" id="DocumentReferences" type="text" value="((NeuroFoundryState?.References ??? ''))"/>
+<input name="DocumentReferences" id="DocumentReferences" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.References ??? '') ))"/>
 </p>
 
 <button type="button" onclick="StartAICreationProcess()">Start Creation Process</button>
@@ -609,7 +613,7 @@ human users can read. You can either:
 
 <p>
 <label for="DocumentTitle">To create a document *Manually*, enter the Title of the document:</label>  
-<input name="DocumentTitle" id="DocumentTitle" type="text" value="((NeuroFoundryState?.Title ??? ''))"/>
+<input name="DocumentTitle" id="DocumentTitle" type="text" value="((HtmlAttributeEncode(NeuroFoundryState?.Title ??? '') ))"/>
 </p>
 
 <button type="button" onclick="CreateManually()">Create Manually</button>
@@ -645,6 +649,12 @@ Edit the text of the document, using <a href="ContractMarkdown.md" target="_blan
 </p>[[
 		)
 		else
+		(
+			Settings:=Create(Waher.Content.Markdown.MarkdownSettings,null,false);
+			Settings.AllowScriptTag:=false;
+			Settings.AllowInlineScript:=false;
+			Preview:=Waher.Content.Markdown.MarkdownDocument.CreateAsync(NeuroFoundryState.ContractMarkdown,Settings,[]);
+
 			]]
 <p>
 Please review the preview of the uploaded document below. Note that unsupported formatting has been removed from the document.
@@ -660,11 +670,12 @@ Please review the preview of the uploaded document below. Note that unsupported 
 <fieldset>
 <legend><span class="headerText">Preview</span></legend>
 
-((NeuroFoundryState.ContractMarkdown))
+{Preview}
 
 </fieldset>
 
 [[;
+		);
 	)
 )
 else if NeuroFoundryState.Step=1 then

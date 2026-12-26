@@ -6,7 +6,7 @@
 * [](#)
 * [](#)
 * [%Title]
-* {{exists(QuickLoginUser)?]][<img id='userAvatar' alt="((QuickLoginUser.FriendlyName))" with="40" height="40" src="((QuickLoginUser.AvatarUrl ??? ""))?Width=40&Height=40"/> ((QuickLoginUser.FriendlyName))](#)
+* {{exists(QuickLoginUser)?]][<img id='userAvatar' alt="((HtmlAttributeEncode(QuickLoginUser.FriendlyName) ))" with="40" height="40" src="((HtmlAttributeEncode(QuickLoginUser.AvatarUrl ??? "") ))?Width=40&Height=40"/> ((MarkdownEncode(QuickLoginUser.FriendlyName) ))](#)
 	* [Logout](/NeuroFoundry/LogOut.md)[[ : ]][Login](/NeuroFoundry/Login.md)[[}}
 * [Help](#)
 	* [Markdown](/Markdown.md)
