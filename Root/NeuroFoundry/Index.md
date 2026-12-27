@@ -24,7 +24,11 @@ MS:=TAG.Content.Microsoft;
 
 if !exists(QuickLoginUser) then 
 (
-	if empty(Waher.IoTGateway.Gateway.Domain) then
+	/* Development only: Users of the same computer are logged in, if the gateway has no domain name. */
+	if empty(Waher.IoTGateway.Gateway.Domain) and
+		Request.RemoteEndPoint like "(127\\.0\\.0\\.1|\\[::1\\]):\\d+" and
+		Request.Host like "localhost|127\\.0\\.0\\.1|\\[::1\\]" and
+		empty(Request.Header["X-Forwarded-For"]) then
 	(
 		QuickLoginUser:=EphemeralUser(
 			Before(Waher.IoTGateway.Gateway.XmppClient.BareJID,"@"),

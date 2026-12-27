@@ -9,7 +9,7 @@ CSS: /QuickLogin.css
 Parameter: from
 Neuron: {{
 
-if exists(from) then
+if exists(from) and !empty(from) then
 (
 	if len(from)>256 || !Waher.IoTGateway.LocalContent.IsLocal(from,true) then
 	(
@@ -30,6 +30,12 @@ In order to be able to crete smart contracts using Neuro-Foundry^TM, you are req
 clicking on the code directly.
 
 <div id="quickLoginCode" data-mode="image" data-serviceId="{{QuickLoginServiceId(Request) ??? (
+/* Development only: Without Quick Login, users of the same computer are logged in, if the gateway has no domain name. */
+if GW.HasDomain or
+	!(Request.RemoteEndPoint like "(127\\.0\\.0\\.1|\\[::1\\]):\\d+") or
+	!(Request.Host like "localhost|127\\.0\\.0\\.1|\\[::1\\]") or
+	!empty(Request.Header["X-Forwarded-For"]) then
+	ServiceUnavailable("It is not possible to login at the moment. Please try again later.");
 UserName:="Dev"+floor(Uniform(1,1000000));
 TokenStr:=CreateJwt({
 	"jti":Base64Encode(Gateway.NextBytes(32)),
@@ -39,7 +45,7 @@ TokenStr:=CreateJwt({
 });
 Token:=Create(Waher.Security.JWT.JwtToken,TokenStr);
 QuickLoginUser:=Create(Waher.Security.JWT.ExternalUser,UserName,Token);
-SeeOther(from))}}" 
+SeeOther(empty(from) ? "/" : from))}}" 
 data-purpose="To perform a quick login on {{Domain}}, to access Neuro-Foundry. This login request is valid for five (5) minutes."></div>
 
 Do you need to create an account on this server? Install the app, and when you get the option to choose server, select the
