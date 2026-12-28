@@ -8,20 +8,7 @@ UserVariable: QuickLoginUser
 Login: /NeuroFoundry/Login.md
 BodyOnly: {{exists(Posted)}}
 AllowScriptTag: true
-
-==================
-
-TAG Neuro-Foundry^TM
-=======================
-
-Welcome to TAG Neuro-Foundry^TM. This service allows you to create smart contracts for use with 
-[TAG ID](https://lab.tagroot.io/Community/Post/Getting_Started_with_the_Tag_ID_Application) App, 
-or its variants.
-
-<fieldset>
-{{
-MS:=TAG.Content.Microsoft;
-
+Development: {{
 if !exists(QuickLoginUser) then 
 (
 	/* Development only: Users of the same computer are logged in, if the gateway has no domain name. */
@@ -37,6 +24,21 @@ if !exists(QuickLoginUser) then
 	else
 		QuickLoginUser:=null;
 );
+null
+}}
+
+==================
+
+TAG Neuro-Foundry^TM
+=======================
+
+Welcome to TAG Neuro-Foundry^TM. This service allows you to create smart contracts for use with 
+[TAG ID](https://lab.tagroot.io/Community/Post/Getting_Started_with_the_Tag_ID_Application) App, 
+or its variants.
+
+<fieldset>
+{{
+MS:=TAG.Content.Microsoft;
 
 if !exists(NeuroFoundryState) then NeuroFoundryState:=
 {

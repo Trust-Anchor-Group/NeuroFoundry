@@ -8,7 +8,6 @@ JavaScript: /Events.js
 CSS: /QuickLogin.css
 Parameter: from
 Neuron: {{
-
 if exists(from) and !empty(from) then
 (
 	if len(from)>256 || !Waher.IoTGateway.LocalContent.IsLocal(Str(from),true) then
@@ -18,7 +17,6 @@ if exists(from) and !empty(from) then
 		BadRequest("Invalid from parameter.");
 	)
 );
-
 GW:=Waher.IoTGateway.Gateway;Domain:=!GW.HasDomain ? (x:=Before(After(GW.GetUrl("/"),"://"),"/");if contains(x,":") and exists(number(after(x,":"))) then "localhost:"+after(x,":") else "localhost") : GW.Domain}}
 
 =====================================================================================
