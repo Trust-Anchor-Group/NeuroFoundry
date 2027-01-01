@@ -1,4 +1,4 @@
-Title: Neuro-Foundry Logout
+﻿Title: Neuro-Foundry Logout
 Description: This page logs you out from Neuro-Foundry.
 Date: 2023-08-10
 Author: Peter Waher
@@ -9,13 +9,24 @@ Master: Master.md
 Neuro-Foundry Logout
 =======================
 
-{{If exists(QuickLoginUser) then
+{{
+/* Pages, and texts in them, can make the browser load this page. This must not log out the user. */
+
+Destination:=Request.Header["Sec-Fetch-Dest"];
+Site:=Request.Header["Sec-Fetch-Site"];
+
+if !exists(QuickLoginUser) then
+	]]You're not logged into the system.[[
+else if (empty(Destination) or Destination="document") and (empty(Site) or Site="same-origin" or Site="none") then
 (
+	/* If the identity belongs to a user of the administration, the same login was used to log in that user also. */
+	if !empty(User.LegalId ??? "") and User.LegalId=(QuickLoginUser.LegalId.Id ??? "") then Destroy(User);
+
 	Destroy(QuickLoginUser);
 	]]You have successfully logged out of the system.[[
 )
 else
-	]]You're not logged into the system.[[
+	]][Click here to log out of the system.](/NeuroFoundry/LogOut.md)[[
 }}
 
 [Click here to go back to the main page.](Index.md)
